@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plant Disease Detection</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2ecc71;
+            --secondary-color: #27ae60;
+            --background-color: #f9fafb;
+            --text-color: #2c3e50;
+            --border-radius: 20px;
+            --box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+        }
+
+        body {
+            background-color: var(--background-color);
+            color: var(--text-color);
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            min-height: 100vh;
+            padding: 50px 0;
+        }
+
+        .upload-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            transition: transform 0.3s ease;
+        }
+
+        .upload-container:hover {
+            transform: translateY(-5px);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            color: var(--text-color);
+            font-weight: 600;
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1.1rem;
+        }
+
+        .upload-area {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .drop-zone {
+            border: 2px dashed #ddd;
+            border-radius: 15px;
+            padding: 40px 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+            background: #fafafa;
+            cursor: pointer;
+            margin-bottom: 5px;
+        }
+
+        .drop-zone:hover {
+            border-color: var(--primary-color);
+            background: #f0f9f4;
+        }
+
+        .drop-zone.dragover {
+            border-color: var(--primary-color);
+            background: #e8f5e9;
+        }
+
+        .drop-zone i {
+            font-size: 48px;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+        }
+
+        .file-preview-container {
+            padding: 20px;
+            border-radius: 15px;
+            background: #f8fdf9;
+            transition: all 0.3s ease;
+            display: none;
+            max-width: 100%;
+        }
+
+        .file-preview-container.has-preview {
+            display: block;
+            border: 1px solid #e0e0e0;
+        }
+
+        .file-preview {
+            margin: 0 auto;
+            max-width: 100%;
+            text-align: center;
+        }
+
+        .file-preview img {
+            max-width: 100%;
+            max-height: 350px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            object-fit: contain;
+        }
+
+        .preview-info {
+            margin-top: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-top: 1px solid #eee;
+        }
+
+        .file-name {
+            font-size: 0.9rem;
+            color: #666;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            max-width: 60%;
+        }
+
+        .remove-file {
+            color: #e74c3c;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .remove-file:hover {
+            color: #c0392b;
+        }
+
+        .upload-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 14px 30px;
+            font-size: 1.1rem;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .upload-btn:hover {
+            background-color: var(--secondary-color);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(46, 204, 113, 0.2);
+        }
+
+        .upload-btn:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .instructions {
+            margin-top: 30px;
+            padding: 25px;
+            background: #f8fdf9;
+            border-radius: 15px;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .instructions h5 {
+            color: var(--text-color);
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .instructions ul {
+            padding-left: 0;
+            margin-bottom: 0;
+            list-style-type: none;
+        }
+
+        .instructions li {
+            margin-bottom: 10px;
+            color: #555;
+            position: relative;
+            padding-left: 30px;
+        }
+
+        .instructions li::before {
+            content: "\f00c";
+            font-family: "Font Awesome 5 Free";
+            font-weight: 900;
+            color: var(--primary-color);
+            position: absolute;
+            left: 0;
+            top: 2px;
+            font-size: 14px;
+        }
+
+        .progress {
+            display: none;
+            margin-top: 20px;
+            height: 10px;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .alert {
+            border-radius: 10px;
+            margin-bottom: 20px;
+            padding: 15px 20px;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .uploading {
+            animation: pulse 1.5s infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="upload-container">
+            <div class="header">
+                <h1><i class="fas fa-leaf" style="color: var(--primary-color)"></i> Plant Disease Detection</h1>
+                <p>Upload a leaf image to detect plant diseases using AI</p>
+            </div>
+            
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                    <div class="alert alert-danger" role="alert">
+                        <i class="fas fa-exclamation-circle me-2"></i>
+                        {{ messages[0] }}
+                    </div>
+                {% endif %}
+            {% endwith %}
+            
+            <form method="post" enctype="multipart/form-data" id="uploadForm">
+                <div class="upload-area">
+                    <div class="drop-zone" id="dropZone">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <p class="mb-2">Drag and drop your image here</p>
+                        <p class="text-muted">or</p>
+                        <button type="button" class="btn btn-outline-secondary btn-sm" onclick="document.getElementById('file').click()">
+                            Browse Files
+                        </button>
+                        <input type="file" class="d-none" id="file" name="file" accept=".png, .jpg, .jpeg" required>
+                    </div>
+
+                    <div class="file-preview-container" id="filePreviewContainer">
+                        <div class="file-preview" id="filePreview">
+                            <img id="imagePreview" src="#" alt="Preview">
+                            <div class="preview-info">
+                                <div class="file-name" id="fileName">No file selected</div>
+                                <div class="remove-file" id="removeFile">
+                                    <i class="fas fa-times-circle"></i> Remove
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="progress">
+                        <div class="progress-bar progress-bar-striped progress-bar-animated bg-success" role="progressbar" style="width: 0%"></div>
+                    </div>
+
+                    <button type="submit" class="btn upload-btn" id="uploadBtn" disabled>
+                        <i class="fas fa-search me-2"></i>Detect Disease
+                    </button>
+                </div>
+            </form>
+            
+            <div class="instructions">
+                <h5><i class="fas fa-info-circle me-2"></i>Instructions</h5>
+                <ul>
+                    <li>Take a clear photo of the plant leaf showing symptoms</li>
+                    <li>Ensure good lighting and focus for accurate detection</li>
+                    <li>Upload only JPG, JPEG, or PNG files</li>
+                    <li>Maximum file size: 16MB</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('file');
+        const filePreviewContainer = document.getElementById('filePreviewContainer');
+        const filePreview = document.getElementById('filePreview');
+        const imagePreview = document.getElementById('imagePreview');
+        const fileName = document.getElementById('fileName');
+        const removeFile = document.getElementById('removeFile');
+        const uploadBtn = document.getElementById('uploadBtn');
+        const uploadForm = document.getElementById('uploadForm');
+        const progressBar = document.querySelector('.progress');
+        const progressBarInner = document.querySelector('.progress-bar');
+
+        // Drag and drop functionality
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, preventDefaults, false);
+            document.body.addEventListener(eventName, preventDefaults, false);
+        });
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropZone.addEventListener(eventName, highlight, false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, unhighlight, false);
+        });
+
+        dropZone.addEventListener('drop', handleDrop, false);
+
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        function highlight(e) {
+            dropZone.classList.add('dragover');
+        }
+
+        function unhighlight(e) {
+            dropZone.classList.remove('dragover');
+        }
+
+        function handleDrop(e) {
+            const dt = e.dataTransfer;
+            const files = dt.files;
+            fileInput.files = files;
+            handleFiles(files);
+        }
+
+        // File selection handling
+        fileInput.addEventListener('change', function() {
+            handleFiles(this.files);
+        });
+
+        function handleFiles(files) {
+            if (files.length > 0) {
+                const file = files[0];
+                if (file.type.startsWith('image/')) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        imagePreview.src = e.target.result;
+                        filePreviewContainer.classList.add('has-preview');
+                        fileName.textContent = file.name;
+                        uploadBtn.disabled = false;
+                        
+                        // Scroll to show the preview if needed
+                        filePreviewContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    }
+                    reader.readAsDataURL(file);
+                }
+            }
+        }
+
+        // Remove file
+        removeFile.addEventListener('click', function() {
+            fileInput.value = '';
+            imagePreview.src = '#';
+            filePreviewContainer.classList.remove('has-preview');
+            fileName.textContent = 'No file selected';
+            uploadBtn.disabled = true;
+        });
+
+        // Form submission
+        uploadForm.addEventListener('submit', function(e) {
+            uploadBtn.disabled = true;
+            uploadBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Processing...';
+            progressBar.style.display = 'flex';
+            
+            // Simulate upload progress
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += 5;
+                progressBarInner.style.width = `${progress}%`;
+                if (progress >= 90) clearInterval(interval);
+            }, 100);
+        });
+    </script>
+</body>
+</html>
